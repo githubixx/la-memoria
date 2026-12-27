@@ -13,7 +13,7 @@ async function signIn(page: Page, base: string) {
 }
 
 async function chooseTheme(page: Page, id: string) {
-  await page.getByLabel("Theme", { exact: true }).selectOption(id);
+  await page.locator("#theme").selectOption(id);
   await Promise.all([
     page.waitForResponse(response => response.url().endsWith("/configuration") && response.request().method() === "POST"),
     page.getByRole("button", { name: "Save configuration" }).click(),
@@ -35,6 +35,7 @@ async function background(page: Page) {
       image: style.backgroundImage,
       attachment: style.backgroundAttachment,
       color: style.backgroundColor,
+      rootColor: getComputedStyle(document.documentElement).backgroundColor,
       size: style.backgroundSize,
       position: style.backgroundPosition,
       repeat: style.backgroundRepeat,
@@ -140,13 +141,15 @@ test("System and bundled themes retain Chroma backgrounds and fallback colors", 
         const result = {
           image: style.backgroundImage, attachment: style.backgroundAttachment,
           color: style.backgroundColor, size: style.backgroundSize,
+          rootColor: getComputedStyle(document.documentElement).backgroundColor,
           position: style.backgroundPosition, repeat: style.backgroundRepeat,
         };
         sheet.disabled = false;
         return result;
       });
       expect(actual, id).toEqual(withoutBookmarker);
-      expect(actual.color, id).not.toBe("rgba(0, 0, 0, 0)");
+      // Themes such as RSI Megademo use the root for their fallback color.
+      expect([actual.color, actual.rootColor], id).not.toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
     }
   } finally {
     await fixture.close();

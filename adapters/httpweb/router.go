@@ -64,8 +64,6 @@ func (router *Router) middleware(next http.Handler) http.Handler {
 			requestID = randomID()
 		}
 		writer.Header().Set("X-Request-ID", requestID)
-		// Chroma's bundled stylesheet includes optional remote fonts; never fetch
-		// those resources. Local/system fallback fonts remain available.
 		writer.Header().Set("Content-Security-Policy", "style-src 'self' 'unsafe-inline'; font-src 'self'")
 		if request.Method == http.MethodPost && !sameOrigin(request) {
 			http.Error(writer, "forbidden", http.StatusForbidden)
