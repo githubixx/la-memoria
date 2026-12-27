@@ -19,19 +19,24 @@ func TestChromaAssetsAreAllowlistedAndRevalidate(t *testing.T) {
 	}
 
 	handler := httpweb.NewRouter(httpweb.Dependencies{ThemeAssets: catalog.Handler(nil)}).Handler()
-	for _, path := range []string{"/ui/css/base.css", "/ui/themes/" + catalog.Themes()[0].ID + "/theme.css"} {
-		t.Run(path, func(t *testing.T) {
+	for _, asset := range []struct{ path, contentType string }{
+		{"/ui/css/base.css", "text/css"},
+		{"/ui/themes/" + catalog.Themes()[0].ID + "/theme.css", "text/css"},
+		{"/ui/fonts/inter/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2", "font/woff2"},
+		{"/ui/fonts/NOTICES.txt", "text/plain"},
+	} {
+		t.Run(asset.path, func(t *testing.T) {
 			get := httptest.NewRecorder()
-			handler.ServeHTTP(get, httptest.NewRequest(http.MethodGet, path, nil))
-			if get.Code != 200 || !strings.HasPrefix(get.Header().Get("Content-Type"), "text/css") || get.Header().Get("ETag") == "" || get.Header().Get("Cache-Control") != "no-cache" {
+			handler.ServeHTTP(get, httptest.NewRequest(http.MethodGet, asset.path, nil))
+			if get.Code != 200 || !strings.HasPrefix(get.Header().Get("Content-Type"), asset.contentType) || get.Header().Get("ETag") == "" || get.Header().Get("Cache-Control") != "no-cache" {
 				t.Fatalf("GET = %d, headers = %v", get.Code, get.Header())
 			}
 			head := httptest.NewRecorder()
-			handler.ServeHTTP(head, httptest.NewRequest(http.MethodHead, path, nil))
+			handler.ServeHTTP(head, httptest.NewRequest(http.MethodHead, asset.path, nil))
 			if head.Code != 200 || head.Body.Len() != 0 || head.Header().Get("ETag") != get.Header().Get("ETag") {
 				t.Fatalf("HEAD = %d, headers = %v", head.Code, head.Header())
 			}
-			req := httptest.NewRequest(http.MethodGet, path, nil)
+			req := httptest.NewRequest(http.MethodGet, asset.path, nil)
 			req.Header.Set("If-None-Match", get.Header().Get("ETag"))
 			notModified := httptest.NewRecorder()
 			handler.ServeHTTP(notModified, req)
@@ -56,13 +61,13 @@ func TestChromaAssetsAreAllowlistedAndRevalidate(t *testing.T) {
 	}
 }
 
-func TestChroma030ThemesAreAvailable(t *testing.T) {
+func TestChromaBundledThemesAreAvailable(t *testing.T) {
 	catalog, err := chromatheme.NewCatalog()
 	if err != nil {
 		t.Fatal(err)
 	}
 	handler := httpweb.NewRouter(httpweb.Dependencies{ThemeAssets: catalog.Handler(nil)}).Handler()
-	for _, id := range []string{"leather-style-black-1", "leather-style-red-1"} {
+	for _, id := range []string{"leather-style-black-1", "leather-style-red-1", "hacker-1", "winter-1"} {
 		t.Run(id, func(t *testing.T) {
 			if !catalog.Contains(id) {
 				t.Fatalf("theme %q is missing from the catalog", id)

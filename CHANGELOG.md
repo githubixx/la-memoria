@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Upgrade Chroma UI to v0.8.0, adding bundled themes and locally served fonts.
+
 ## 0.3.0
 
 - Adopt embedded Chroma UI themes with a deployment-wide System default and
@@ -8,8 +12,7 @@
   and updating Aurora Glass styling.
 - Show available bookmark screenshots in list and search results, and
   improve their layout alongside bookmark details.
-- Preserve existing tags when editing bookmarks, including when adding or
-  removing tags.
+- Preserve existing tags when editing bookmarks, including when adding or removing tags.
 - Use an accessible upper-right navigation menu across viewport sizes.
 - Preserve the full Compose configuration in an owner-only named volume.
   Existing Compose installations must export the old container configuration

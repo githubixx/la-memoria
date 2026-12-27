@@ -131,7 +131,7 @@ continue to manage their own file and credentials.
 
 Configuration includes one deployment-wide __Theme__ selection. The default, System, follows the browser's light/dark preference live; selecting a bundled theme applies it after the save redirect and to other visitors on their next full page load. An unavailable saved theme displays as System but is not silently replaced: select an available theme to save any configuration change.
 
-Bookmarker uses [Chroma UI v0.3.0](https://github.com/githubixx/chroma-ui/tree/v0.3.0). Chroma is extracted from [vdradmin-go](https://github.com/githubixx/vdradmin-go); bundled themes retain their metadata and attribution. Shared CSS and navigation originate in that project; CRT WebP images derive from its generated artwork. Optional remote font imports are blocked by the application; local/system font fallbacks remain usable.
+Bookmarker uses [Chroma UI v0.8.0](https://github.com/githubixx/chroma-ui/tree/v0.8.0). Chroma is extracted from [vdradmin-go](https://github.com/githubixx/vdradmin-go); bundled themes retain their metadata and attribution. Shared CSS and navigation originate in that project; CRT WebP images derive from its generated artwork. Bookmarker serves the bundled fonts locally and exposes their [license notices](https://github.com/githubixx/chroma-ui/blob/v0.8.0/assets/fonts/NOTICES.txt) at `/ui/fonts/NOTICES.txt`.
 
 ## Validation
 
